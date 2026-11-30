@@ -10,6 +10,8 @@
         includeGlancesAlerts: false
         cpuPercent: 85
         memPercent: 85
+        # swap 占用基线：2026-11-30 实测 74.8%，阈值 85%
+        # 余量 10.2 个百分点（别再加）
         swapPercent: 85
         diskPercent: 85
         tempCelsius: 78
