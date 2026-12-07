@@ -28,7 +28,7 @@ dsh plugin --profile <name> add link:/path/to/dsh-glances
 | `mountPrefix` | `/nvme0n1` | 容器里宿主 `/` 的挂载前缀，剥掉后就是宿主机路径 |
 | `cpuPercent` | `85` | CPU 告警线 |
 | `memPercent` | `85` | 内存告警线 |
-| `swapPercent` | `85` | swap 告警线（这台机器 swap 常驻 60% 上下，别设太低） |
+| `swapPercent` | `80` | swap 告警线（这台机器 swap 常驻 60% 上下，别设太低） |
 | `diskPercent` | `85` | 磁盘告警线 |
 | `tempCelsius` | `78` | 温度告警线（树莓派 80℃ 软降频） |
 | `loadPerCore` | `1.5` | 每核负载告警线 |
