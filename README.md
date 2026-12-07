@@ -29,7 +29,7 @@ dsh plugin --profile <name> add link:/path/to/dsh-glances
 | `cpuPercent` | `85` | CPU 告警线 |
 | `memPercent` | `85` | 内存告警线 |
 | `swapPercent` | `85` | swap 告警线（这台机器 swap 常驻 60% 上下，别设太低） |
-| `diskPercent` | `90` | 磁盘告警线 |
+| `diskPercent` | `85` | 磁盘告警线 |
 | `tempCelsius` | `78` | 温度告警线（树莓派 80℃ 软降频） |
 | `loadPerCore` | `1.5` | 每核负载告警线 |
 
@@ -44,7 +44,7 @@ node lib/cli.js --json     # 结构化数据
 node lib/cli.js --check    # 阈值体检，超线退出码 1
 ```
 
-## 三个实现细节（踩过的坑）
+## 四个实现细节（踩过的坑）
 
 - **磁盘口径**：glances 跑在 docker 里，宿主 `/` 是 bind 到容器 `/nvme0n1` 的。
   插件把 `mountPrefix`（默认 `/nvme0n1`）从挂载点前缀剥掉，`/nvme0n1` → `/`、
@@ -55,7 +55,8 @@ node lib/cli.js --check    # 阈值体检，超线退出码 1
   `readOnly`。fstype 优先取 glances 的 `fs_type`（没有就 `unknown`），只读标志只能看宿主自己的
   `/proc/self/mounts` —— glances 在容器里，`options` 是容器 bind mount 的，宿主 `/` 明明是 `rw`
   它却报 `ro`，照抄会把根分区判成只读。查不到挂载点时给 `unknown` / `false`，不丢条目。
-  只读分区不会进 `host_alerts` 的磁盘告警（空间不会涨）。
+  只读挂载默认不进 `host_alerts` 的磁盘告警（伪文件系统的空间不会涨），唯独 `/boot` 下的 fat 系固件
+  分区例外：只读时照常按阈值告警（vfat 出错会被 remount 成 ro，那正是最该报的时候）。
 - **CPU 百分比要挑有效采样窗**：glances 的百分比是"上次采样到这次"的差值。隔久了第一次
   全是 0，两次请求挨太近又会给出 `total=50 / user=0` 这种自相矛盾的窗口。插件检查
   `idle+user+system+iowait ≈ 100`，不成立就改用本机 `os.cpus()` 采 400ms 现算
@@ -69,4 +70,6 @@ node lib/cli.js --check    # 阈值体检，超线退出码 1
 node --test test/*.test.mjs    # glances 没在跑就整体跳过
 ```
 
-MIT。
+## License
+
+MIT © bigfatfish2026
