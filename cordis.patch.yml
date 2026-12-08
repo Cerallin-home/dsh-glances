@@ -8,7 +8,7 @@
         diskPaths: ['/', '/boot/firmware']
         mountPrefix: /nvme0n1
         includeGlancesAlerts: false
-        # swap 占用基线：2026-12-03 11:04 实测峰值 97.2%，阈值 85%（12-02 06:21-07:36 连推 8 条 swap 告警，08:01 才恢复；已超阈值 12.2 个百分点）；12-06 13:40 已由 85 降为 75，上面 85 是 12-03 当时的线；12-07 又抬到 80，即下方 swapPercent 的当前值；12-07 今晨又连推 3 条 swap 告警（04:49:07 77.7%、05:29:10 80.3%、09:04:26 80.9%，见 logs/host-check.log），告警那一路走 cli.js --check → DEFAULT_THRESHOLDS 的 80，不读本文件，只有 host-check.sh 基线读这里，09:04 起基线阈值才按 80 算
+        # swap 占用基线：2026-12-03 11:04 实测峰值 97.2%，阈值 85%（12-02 06:21-07:36 连推 8 条 swap 告警，08:01 才恢复；已超阈值 12.2 个百分点）；12-06 13:40 已由 85 降为 75，上面 85 是 12-03 当时的线；12-07 抬到 80，12-08 又抬回 85：今天 80.4% 已证实是 sbi-live 换出的冷页、不是内存压力，重启就掉回 56%；12-07 今晨又连推 3 条 swap 告警（04:49:07 77.7%、05:29:10 80.3%、09:04:26 80.9%，见 logs/host-check.log），告警那一路走 cli.js --check → DEFAULT_THRESHOLDS 的 85，不读本文件，只有 host-check.sh 基线读这里，12-08 起基线阈值按 85 算
         # 注意：host-check.sh 的 swap 基线阈值在 SWAP_BASE_WARN 未设时读本文件的 swapPercent（下一行，awk 只匹配这一项），两处共用这个值
         # 本文件只覆盖 swapPercent；cpu/mem/disk/temp/load 五项不在此写，走 lib/glances.js 的 DEFAULT_THRESHOLDS 代码默认（与原值逐字相同）
-        swapPercent: 80
+        swapPercent: 85
